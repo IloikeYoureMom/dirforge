@@ -626,8 +626,6 @@ class TestUnicodeEncodingCrossFormat(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self._tmpdir, ignore_errors=True)
 
-    # ── JSON unicode ──────────────────────────────────────────────────
-
     def test_json_unicode_roundtrip(self):
         """JSON should preserve unicode/emoji characters through roundtrip."""
         self.path += ".json"
@@ -659,8 +657,6 @@ class TestUnicodeEncodingCrossFormat(unittest.TestCase):
         r2 = data["results"][2]
         self.assertEqual(r2["path"], "שלום/العربية/مرحبا")
         self.assertEqual(r2["title"], "مرحبا بالعالم — שלום עולם")
-
-    # ── CSV unicode ───────────────────────────────────────────────────
 
     def test_csv_unicode_roundtrip(self):
         """CSV should preserve unicode/emoji characters through roundtrip."""
@@ -695,8 +691,6 @@ class TestUnicodeEncodingCrossFormat(unittest.TestCase):
         self.assertEqual(data_rows[2][1], "שלום/العربية/مرحبا")
         self.assertEqual(data_rows[2][6], "مرحبا بالعالم — שלום עולם")
 
-    # ── XML unicode ───────────────────────────────────────────────────
-
     def test_xml_unicode_roundtrip(self):
         """XML should preserve unicode/emoji characters through roundtrip."""
         self.path += ".xml"
@@ -727,8 +721,6 @@ class TestUnicodeEncodingCrossFormat(unittest.TestCase):
 
         self.assertEqual(result_elems[2].find("path").text, "שלום/العربية/مرحبا")
         self.assertEqual(result_elems[2].find("title").text, "مرحبا بالعالم — שלום עולם")
-
-    # ── Cross-format via dispatcher ───────────────────────────────────
 
     def test_generate_export_unicode_all_formats(self):
         """generate_export should route unicode data correctly in all formats."""

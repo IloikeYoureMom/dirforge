@@ -52,8 +52,6 @@ class TestRetryBackoff(unittest.TestCase):
     def tearDown(self):
         self.sleep_patch.stop()
 
-    # ── Basic retry behavior ──────────────────────────────────────────
-
     @patch("urllib.request.build_opener")
     def test_retries_on_429(self, mock_build_opener):
         """Should retry when getting 429 Too Many Requests, and succeed on nth try."""
@@ -123,8 +121,6 @@ class TestRetryBackoff(unittest.TestCase):
         self.assertEqual(self.scanner.retries, 0)
         self.assertEqual(mock_opener.open.call_count, 1)
 
-    # ── max_retries=0 disables retry ──────────────────────────────────
-
     @patch("urllib.request.build_opener")
     def test_no_retry_when_max_retries_zero(self, mock_build_opener):
         """With max_retries=0, 429 should be treated as a normal error and NOT retried."""
@@ -173,8 +169,6 @@ class TestRetryBackoff(unittest.TestCase):
         self.assertEqual(scanner.retries, 0)
         self.assertEqual(mock_opener.open.call_count, 1)
 
-    # ── Retry exhaustion ─────────────────────────────────────────────
-
     @patch("urllib.request.build_opener")
     def test_exhaust_retries_returns_none(self, mock_build_opener):
         """After exhausting all retries, if 429 is not in show_status, return None."""
@@ -211,8 +205,6 @@ class TestRetryBackoff(unittest.TestCase):
         self.assertEqual(scanner.retries, 3)
         self.assertEqual(mock_opener.open.call_count, 4)
 
-    # ── Success on first try (no retry needed) ────────────────────────
-
     @patch("urllib.request.build_opener")
     def test_success_first_try(self, mock_build_opener):
         """When the request succeeds on the first try, no retries should occur."""
@@ -228,8 +220,6 @@ class TestRetryBackoff(unittest.TestCase):
         self.assertEqual(result.title, "Dashboard")
         self.assertEqual(self.scanner.retries, 0)
         self.assertEqual(mock_opener.open.call_count, 1)
-
-    # ── Exponential backoff formula ───────────────────────────────────
 
     @patch("urllib.request.build_opener")
     @patch("random.uniform")
@@ -270,8 +260,6 @@ class TestRetryBackoff(unittest.TestCase):
             self.assertGreater(sleep_times[1], sleep_times[0])
             self.assertGreater(sleep_times[2], sleep_times[1])
 
-    # ── Retry count accuracy ─────────────────────────────────────────
-
     @patch("urllib.request.build_opener")
     def test_retry_counter_accuracy(self, mock_build_opener):
         """retries counter should equal number of retries performed."""
@@ -306,7 +294,7 @@ class TestRetryBackoff(unittest.TestCase):
 
         self.assertEqual(self.scanner.retries, 0)
 
-    # ─── max_retries param validation ─────────────────────────────────
+
 
     def test_max_retries_clamped_to_non_negative(self):
         """max_retries should be clamped to 0 minimum."""
@@ -328,8 +316,6 @@ class TestRetryBackoff(unittest.TestCase):
         )
         self.assertEqual(scanner2.max_retries, 7)
 
-    # ── URL / Connection errors (not retried) ─────────────────────────
-
     @patch("urllib.request.build_opener")
     def test_connection_error_not_retried(self, mock_build_opener):
         """URLError (connection errors) should NOT trigger retries."""
@@ -342,8 +328,6 @@ class TestRetryBackoff(unittest.TestCase):
         self.assertIsNone(result)
         self.assertEqual(self.scanner.retries, 0)
         self.assertEqual(mock_opener.open.call_count, 1)
-
-    # ── Mix of 429 and other errors ───────────────────────────────────
 
     @patch("urllib.request.build_opener")
     def test_mixed_errors_retries_only_429_503(self, mock_build_opener):
@@ -363,8 +347,6 @@ class TestRetryBackoff(unittest.TestCase):
         self.assertEqual(result.status_code, 403)
         self.assertEqual(self.scanner.retries, 1)
         self.assertEqual(mock_opener.open.call_count, 2)
-
-    # ── follow_redirects=True path ────────────────────────────────────
 
     @patch("urllib.request.urlopen")
     def test_retry_with_follow_redirects(self, mock_urlopen):

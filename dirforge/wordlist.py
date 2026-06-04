@@ -6,7 +6,7 @@ directory brute-force enumeration.
 """
 
 WORDLIST = [
-    # ─── Root files ─────────────────────────────────────
+
     ".env",
     ".git/config",
     ".git/HEAD",
@@ -115,7 +115,7 @@ WORDLIST = [
     "xmlrpc.php",
     "xml/",
 
-    # ─── Admin panels & dashboards ──────────────────────
+
     "admin/",
     "administrator/",
     "adm/",
@@ -163,7 +163,7 @@ WORDLIST = [
     "update/",
     "migration/",
 
-    # ─── API endpoints ──────────────────────────────────
+
     "api/",
     "api/v1/",
     "api/v2/",
@@ -199,7 +199,7 @@ WORDLIST = [
     "docs/",
     "documentation/",
 
-    # ─── Configuration files ─────────────────────────────
+
     "config.php",
     "config.php.bak",
     "config.php.old",
@@ -239,7 +239,7 @@ WORDLIST = [
     "parameters.yml",
     "parameters.php",
 
-    # ─── Version control & CI/CD ──────────────────────────
+
     ".git/",
     ".git/config",
     ".git/HEAD",
@@ -285,7 +285,7 @@ WORDLIST = [
     "build.gradle",
     "pom.xml",
 
-    # ─── Sensitive files & backups ────────────────────────
+
     "backup/",
     "backups/",
     "bak/",
@@ -335,7 +335,7 @@ WORDLIST = [
     "db.sql",
     "data.sql",
 
-    # ─── Common web apps ────────────────────────────────
+
     "wp-admin/",
     "wp-admin/admin-ajax.php",
     "wp-content/",
@@ -420,7 +420,7 @@ WORDLIST = [
     "routes/",
     "resources/",
 
-    # ─── Development & debug ────────────────────────────
+
     "debug/",
     "dev/",
     "develop/",
@@ -450,7 +450,7 @@ WORDLIST = [
     "server-status",
     "server-info",
 
-    # ─── Common files & extensions ──────────────────────
+
     "index.html",
     "index.php",
     "index.asp",
@@ -474,7 +474,7 @@ WORDLIST = [
     "error.html",
     "error.php",
 
-    # ─── Enterprise & portals ───────────────────────────
+
     "portal/",
     "portals/",
     "intranet/",
@@ -507,7 +507,7 @@ WORDLIST = [
     "monitor/",
     "monitoring/",
 
-    # ─── Server status ─────────────────────────────────
+
     "server-status",
     "server-info",
     "server-health",
@@ -520,7 +520,7 @@ WORDLIST = [
     "prometheus/",
     "grafana/",
 
-    # ─── Common enterprise paths ────────────────────────
+
     "owa/",
     "exchange/",
     "ecp/",
@@ -538,7 +538,7 @@ WORDLIST = [
     "zimbra/",
     "zimbraAdmin/",
 
-    # ─── Apache Tomcat ─────────────────────────────────
+
     "manager/",
     "manager/html",
     "host-manager/",
@@ -548,7 +548,7 @@ WORDLIST = [
     "jsp-examples/",
     "webdav/",
 
-    # ─── Other app servers ─────────────────────────────
+
     "actuator/",
     "actuator/health",
     "actuator/info",
@@ -572,7 +572,7 @@ WORDLIST = [
     "kibana/",
     "logstash/",
 
-    # ─── File upload & download ─────────────────────────
+
     "upload/",
     "uploads/",
     "file/",
@@ -597,7 +597,7 @@ WORDLIST = [
     "export/",
     "import/",
 
-    # ─── Common CMS paths ──────────────────────────────
+
     "administrator/",
     "admin/",
     "manager/",
@@ -640,7 +640,7 @@ WORDLIST = [
     "tutorial/",
     "tutorials/",
 
-    # ─── Cloud infrastructure (AWS, Azure, GCP) ────────
+
     ".aws/",
     ".aws/credentials",
     ".aws/config",
@@ -667,7 +667,7 @@ WORDLIST = [
     "cloud-config",
     "cloud-init/",
 
-    # ─── Kubernetes & containers ────────────────────────
+
     "kubernetes/",
     "k8s/",
     "kube/",
@@ -698,7 +698,7 @@ WORDLIST = [
     "istio/",
     "linkerd/",
 
-    # ─── CI/CD & DevOps ─────────────────────────────────
+
     "jenkins/",
     "jenkins/api/json",
     "jenkins/manage",
@@ -732,7 +732,7 @@ WORDLIST = [
     "harbor/",
     "jfrog/",
 
-    # ─── Monitoring & Observability ─────────────────────
+
     "grafana/",
     "grafana/api/",
     "grafana/dashboard/",
@@ -771,7 +771,7 @@ WORDLIST = [
     "opentelemetry/",
     "skywalking/",
 
-    # ─── GraphQL & API specials ─────────────────────────
+
     "graphql",
     "graphiql",
     "graphql/console",
@@ -815,7 +815,7 @@ WORDLIST = [
     "api/trace",
     "api/analytics",
 
-    # ─── SSO, Auth & Identity ───────────────────────────
+
     "sso/",
     "saml/",
     "saml2/",
@@ -842,7 +842,7 @@ WORDLIST = [
     "adfs/",
     "adfs/ls/",
 
-    # ─── Security research & bug bounty ──────────────────
+
     "bug-bounty/",
     "bugbounty/",
     "security/",
@@ -884,7 +884,7 @@ WORDLIST = [
     "cookies/",
     "cookie-policy/",
 
-    # ─── Secrets & credentials ───────────────────────────
+
     "secrets/",
     "secrets.yml",
     "secrets.yaml",
@@ -921,7 +921,7 @@ WORDLIST = [
     "password.txt",
     "passwords.txt",
 
-    # ─── Cloud storage & CDN ─────────────────────────────
+
     "s3-bucket/",
     "bucket/",
     "buckets/",
@@ -953,7 +953,7 @@ WORDLIST = [
     "container/",
     "registry/",
 
-    # ─── Webhooks & callbacks ────────────────────────────
+
     "callback/",
     "callbacks/",
     "hook/",
@@ -965,7 +965,7 @@ WORDLIST = [
     "discord-webhook/",
     "teams-webhook/",
 
-    # ─── More common files ───────────────────────────────
+
     ".editorconfig",
     ".eslintrc",
     ".eslintrc.json",
@@ -1034,20 +1034,7 @@ def get_unique_wordlist() -> list[str]:
 
 
 def load_wordlist_from_file(filepath: str) -> list[str]:
-    """
-    Load a wordlist from a file. One path per line.
-    Skips empty lines and lines starting with # (comments).
-    Strips whitespace and ignores leading/trailing slashes.
-
-    Args:
-        filepath: Path to the wordlist file
-
-    Returns:
-        List of deduplicated paths
-
-    Raises:
-        FileNotFoundError: If the wordlist file doesn't exist
-    """
+    """Load a wordlist from a file, one path per line. Skips empty lines and # comments."""
     paths = []
     seen = set()
 

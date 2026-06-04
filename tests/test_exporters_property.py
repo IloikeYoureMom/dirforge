@@ -24,9 +24,6 @@ from dirforge.exporters import (
 from dirforge.scanner import ScanResult
 
 
-# ── Hypothesis strategies for generating ScanResult-like data ─────────
-
-
 status_codes = st.sampled_from([
     200, 201, 204, 301, 302, 303, 307, 308,
     400, 401, 403, 404, 405, 408, 429,
@@ -88,8 +85,6 @@ scan_result = st.builds(
 scan_result_list = st.lists(scan_result, min_size=0, max_size=3)
 
 
-# ── Helper: temp file cleanup ─────────────────────────────────────────
-
 
 def _tmp_path(suffix: str) -> str:
     """Create a temp file path and return it (no file created)."""
@@ -107,8 +102,6 @@ def _cleanup(path: str) -> None:
     except FileNotFoundError:
         pass
 
-
-# ── JSON property tests ───────────────────────────────────────────────
 
 
 class TestJsonProperties:
@@ -231,8 +224,6 @@ class TestJsonProperties:
             _cleanup(path)
 
 
-# ── CSV property tests ────────────────────────────────────────────────
-
 
 class TestCsvProperties:
     """Property-based tests for CSV export."""
@@ -343,8 +334,6 @@ class TestCsvProperties:
         finally:
             _cleanup(path)
 
-
-# ── XML property tests ────────────────────────────────────────────────
 
 
 class TestXmlProperties:
@@ -463,8 +452,6 @@ class TestXmlProperties:
         finally:
             _cleanup(path)
 
-
-# ── Cross-format dispatcher property tests ────────────────────────────
 
 
 class TestGenerateExportProperties:

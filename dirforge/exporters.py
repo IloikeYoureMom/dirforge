@@ -61,10 +61,6 @@ def _build_metadata(
         "retries": retries,
     }
 
-
-# ── JSON Exporter ─────────────────────────────────────────────────────
-
-
 def export_json(
     results: list,
     target: str,
@@ -89,10 +85,6 @@ def export_json(
         json.dump(data, f, indent=2, ensure_ascii=False)
 
     return os.path.abspath(output_path)
-
-
-# ── CSV Exporter ──────────────────────────────────────────────────────
-
 
 def export_csv(
     results: list,
@@ -135,10 +127,6 @@ def export_csv(
             ])
 
     return os.path.abspath(output_path)
-
-
-# ── XML Exporter ──────────────────────────────────────────────────────
-
 
 def export_xml(
     results: list,
@@ -204,10 +192,6 @@ def export_xml(
         f.write("\n".join(parts) + "\n")
 
     return os.path.abspath(output_path)
-
-
-# ── Helpers ───────────────────────────────────────────────────────────
-
 
 def _build_status_breakdown(results: list) -> dict[int, int]:
     """Build a dict of status_code -> count."""

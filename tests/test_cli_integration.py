@@ -23,15 +23,10 @@ from dirforge.__main__ import main
 import dirforge.cli
 import dirforge.__main__ as main_module
 
-
-# ── Test Helpers ────────────────────────────────────────────────────────
-
-
 def _make_http_error(code: int, url: str = "http://example.com/test") -> HTTPError:
     """Helper to construct an HTTPError with the given status code."""
     fp = io.BytesIO(b"")
     return HTTPError(url, code, f"Error {code}", {}, fp)
-
 
 def _make_response(
     status: int = 200,
@@ -45,7 +40,6 @@ def _make_response(
     resp.headers = headers or {"Content-Type": "text/html", "Server": "test"}
     return resp
 
-
 @pytest.fixture
 def temp_wordlist():
     """Fixture: create a small temporary wordlist file."""
@@ -58,7 +52,6 @@ def temp_wordlist():
     yield name
     if os.path.exists(name):
         os.unlink(name)
-
 
 @pytest.fixture(autouse=True)
 def _patch_console_and_sleep():
@@ -81,10 +74,6 @@ def _patch_console_and_sleep():
     dirforge.cli.console = old_cli_console
     main_module.console = old_main_console
 
-
-# ── Route builder: map URL paths to mock responses ─────────────────────
-
-
 def _build_url_router(target: str, responses: dict):
     """Build a side_effect function for opener.open().
 
@@ -103,14 +92,8 @@ def _build_url_router(target: str, responses: dict):
 
     return router
 
-
-# ── Test Class ──────────────────────────────────────────────────────────
-
-
 class TestCliIntegration:
     """End-to-end CLI tests with mocked HTTP responses."""
-
-    # ── Basic scan: mix of status codes ─────────────────────────────
 
     def test_basic_scan_shows_results(self, temp_wordlist):
         """A basic scan with 200, 301, 403, 404 should display all matching results."""
@@ -141,8 +124,6 @@ class TestCliIntegration:
         assert "301" in output
         assert "Scan Complete" in output
 
-    # ── Interesting findings ────────────────────────────────────────
-
     def test_interesting_findings_highlighted(self, temp_wordlist):
         """Paths like .env should be marked as interesting and highlighted."""
         router = _build_url_router("http://example.com", {
@@ -165,8 +146,6 @@ class TestCliIntegration:
         output = self._output()
         assert "INTERESTING" in output
         assert ".env" in output
-
-    # ── No results ─────────────────────────────────────────────────
 
     def test_no_results_message(self, temp_wordlist):
         """When all paths return 404, show 'No interesting results found'."""
@@ -192,8 +171,6 @@ class TestCliIntegration:
 
         output = self._output()
         assert "No interesting results found" in output
-
-    # ── Retry on 429 → success ─────────────────────────────────────
 
     def test_retry_on_429_then_success(self, temp_wordlist):
         """429 should trigger a retry; subsequent 200 should succeed."""
@@ -227,8 +204,6 @@ class TestCliIntegration:
         assert "admin/" in output
         assert "200" in output
 
-    # ── Exhaust retries (all 429) ──────────────────────────────────
-
     def test_exhaust_retries_shows_none(self, temp_wordlist):
         """All paths returning 429 with max_retries=1 should exhaust and show nothing."""
         def router(request, **kwargs):
@@ -249,8 +224,6 @@ class TestCliIntegration:
 
         output = self._output()
         assert "No interesting results found" in output
-
-    # ── Show 429 in results ────────────────────────────────────────
 
     def test_show_429_captures_retry_exhaustion(self, temp_wordlist):
         """With 429 in show_status and retries exhausted, the final 429 is shown."""
@@ -276,8 +249,6 @@ class TestCliIntegration:
         output = self._output()
         assert ".env" in output
         assert "200" in output
-
-    # ── Export JSON ────────────────────────────────────────────────
 
     def test_export_json(self, temp_wordlist):
         """CLI scan with -o output.json should create a valid JSON file."""
@@ -314,8 +285,6 @@ class TestCliIntegration:
             if os.path.exists(output_path):
                 os.unlink(output_path)
 
-    # ── Export HTML ────────────────────────────────────────────────
-
     def test_export_html(self, temp_wordlist):
         """CLI scan with -o output.html should create a valid HTML file."""
         router = _build_url_router("http://example.com", {
@@ -347,8 +316,6 @@ class TestCliIntegration:
         finally:
             if os.path.exists(output_path):
                 os.unlink(output_path)
-
-    # ── Export CSV ─────────────────────────────────────────────────
 
     def test_export_csv(self, temp_wordlist):
         """CLI scan with -o output.csv should create a valid CSV file."""
@@ -384,8 +351,6 @@ class TestCliIntegration:
             if os.path.exists(output_path):
                 os.unlink(output_path)
 
-    # ── Export XML ─────────────────────────────────────────────────
-
     def test_export_xml(self, temp_wordlist):
         """CLI scan with -o output.xml should create a valid XML file."""
         import xml.etree.ElementTree as ET
@@ -417,8 +382,6 @@ class TestCliIntegration:
             if os.path.exists(output_path):
                 os.unlink(output_path)
 
-    # ── Redirect handling ──────────────────────────────────────────
-
     def test_redirect_captured(self, temp_wordlist):
         """301/302 redirects should be captured with Location header."""
         router = _build_url_router("http://example.com", {
@@ -445,8 +408,6 @@ class TestCliIntegration:
         assert "301" in output
         assert "admin/" in output
 
-    # ── Connection error ───────────────────────────────────────────
-
     def test_connection_error_shown(self, temp_wordlist):
         """URLError should produce an error entry but not crash the CLI."""
 
@@ -469,8 +430,6 @@ class TestCliIntegration:
         # CLI should complete without crashing, show no results
         assert "No interesting results found" in output
 
-    # ── Title extraction from HTML ─────────────────────────────────
-
     def test_title_extracted_from_html(self, temp_wordlist):
         """HTML responses with <title> should have the title extracted."""
         router = _build_url_router("http://example.com", {
@@ -491,8 +450,6 @@ class TestCliIntegration:
 
         output = self._output()
         assert "Admin Dashboard" in output or "Admin" in output
-
-    # ── Show specific status codes ─────────────────────────────────
 
     def test_show_specific_status_codes(self, temp_wordlist):
         """-s 200,403 should only show those status codes."""
@@ -525,8 +482,6 @@ class TestCliIntegration:
         # Let's check that 301 appears
         assert "200" in output
 
-    # ── Follow redirects mode ─────────────────────────────────────
-
     def test_follow_redirects_flag(self, temp_wordlist):
         """--follow-redirects should follow 301 to the redirected content."""
         call_log = {"called": 0}
@@ -554,8 +509,6 @@ class TestCliIntegration:
         output = self._output()
         assert "admin/" in output
 
-    # ── Custom wordlist file not found ─────────────────────────────
-
     def test_wordlist_not_found_exits(self):
         """A missing wordlist file should print an error and exit."""
         with pytest.raises(SystemExit):
@@ -567,8 +520,6 @@ class TestCliIntegration:
 
         output = self._output()
         assert "Error" in output
-
-    # ── Version flag ──────────────────────────────────────────────
 
     def test_version_flag_short(self):
         """-v should print version and exit."""
@@ -589,8 +540,6 @@ class TestCliIntegration:
             output = mock_stdout.getvalue()
         assert "DirForge v" in output
         assert "1.1.0" in output
-
-    # ── Output helper ──────────────────────────────────────────────
 
     def _output(self):
         """Get the captured console output for the current test."""

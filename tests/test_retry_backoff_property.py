@@ -11,14 +11,10 @@ sys.path.insert(0, "dirforge")
 
 from dirforge.scanner import DirForgeScanner
 
-
-# ── Helpers ────────────────────────────────────────────────────────────
-
 def _make_http_error(code: int, url: str = "http://example.com/test") -> HTTPError:
     """Helper to construct an HTTPError with the given status code."""
     fp = io.BytesIO(b"")
     return HTTPError(url, code, f"Error {code}", {}, fp)
-
 
 def _make_mock_response(body: bytes = b"OK", headers: dict = None):
     """Helper to create a mock response object like urllib.request.urlopen returns."""
@@ -27,9 +23,6 @@ def _make_mock_response(body: bytes = b"OK", headers: dict = None):
     resp.read.return_value = body
     resp.headers = headers or {"Content-Type": "text/html", "Server": "test"}
     return resp
-
-
-# ── Strategies ─────────────────────────────────────────────────────────
 
 # HTTP error status codes the scanner can encounter
 retryable_status = st.sampled_from([429, 503])
@@ -44,7 +37,6 @@ status_sequence = st.lists(
     max_size=8,
 )
 
-
 def _expected_retries(statuses: list[int], max_retries: int) -> int:
     """Compute expected retry count from a status sequence and max_retries."""
     count = 0
@@ -54,7 +46,6 @@ def _expected_retries(statuses: list[int], max_retries: int) -> int:
         else:
             break
     return count
-
 
 def _build_side_effect(statuses: list[int], max_retries: int = 0):
     """Build a side_effect list from a status sequence.
@@ -75,10 +66,6 @@ def _build_side_effect(statuses: list[int], max_retries: int = 0):
     while len(effects) < max_retries + 1:
         effects.append(_make_http_error(500))
     return effects
-
-
-# ── Property Tests ─────────────────────────────────────────────────────
-
 
 class TestRetryBackoffProperties:
     """Property-based tests for retry/backoff invariants."""
@@ -104,8 +91,6 @@ class TestRetryBackoffProperties:
         scanner.scanned = 0
         return scanner
 
-    # ── Core invariant: retry count ───────────────────────────────────
-
     @given(
         max_retries=st.integers(min_value=0, max_value=5),
         statuses=status_sequence,
@@ -129,8 +114,6 @@ class TestRetryBackoffProperties:
             f"max_retries={max_retries}, statuses={statuses}: "
             f"expected retries={expected}, got {scanner.retries}"
         )
-
-    # ── Attempt count invariant ───────────────────────────────────────
 
     @given(
         max_retries=st.integers(min_value=0, max_value=5),
@@ -157,8 +140,6 @@ class TestRetryBackoffProperties:
             f"expected {expected_calls} calls, got {mock_opener.open.call_count}"
         )
 
-    # ── Non-retryable statuses never trigger retries ──────────────────
-
     @given(
         max_retries=st.integers(min_value=1, max_value=5),
         non_retryable=non_retryable_status,
@@ -180,8 +161,6 @@ class TestRetryBackoffProperties:
         assert scanner.retries == 0
         assert mock_opener.open.call_count == 1
 
-    # ── URLError never triggers retries ──────────────────────────────
-
     @given(max_retries=st.integers(min_value=0, max_value=5))
     @settings(max_examples=20)
     def test_urlerror_never_triggers_retry(self, max_retries):
@@ -198,8 +177,6 @@ class TestRetryBackoffProperties:
         assert scanner.retries == 0
         assert mock_opener.open.call_count == 1
         assert result is None
-
-    # ── max_retries upper bound ───────────────────────────────────────
 
     @given(max_retries=st.integers(min_value=1, max_value=5))
     @settings(max_examples=20)
@@ -220,8 +197,6 @@ class TestRetryBackoffProperties:
         )
         assert mock_opener.open.call_count == max_retries + 1
 
-    # ── max_retries=0 behaves correctly ───────────────────────────────
-
     @given(statuses=st.lists(retryable_status, min_size=1, max_size=5))
     @settings(max_examples=20)
     def test_max_retries_zero_never_retries(self, statuses):
@@ -237,8 +212,6 @@ class TestRetryBackoffProperties:
 
         assert scanner.retries == 0
         assert mock_opener.open.call_count == 1
-
-    # ── Backoff formula (2^attempt + jitter) ─────────────────────────
 
     @given(max_retries=st.integers(min_value=1, max_value=5))
     @settings(max_examples=20)
@@ -262,8 +235,6 @@ class TestRetryBackoffProperties:
             assert abs(actual - expected) < 0.001, (
                 f"Attempt {attempt}: expected backoff {expected}, got {actual}"
             )
-
-    # ── Backoff strictly increases ────────────────────────────────────
 
     @given(
         max_retries=st.integers(min_value=2, max_value=5),
@@ -293,8 +264,6 @@ class TestRetryBackoffProperties:
                 f"Backoff should strictly increase: {sleep_times}"
             )
 
-    # ── Errors list consistency ──────────────────────────────────────
-
     @given(
         max_retries=st.integers(min_value=0, max_value=5),
         statuses=status_sequence,
@@ -320,8 +289,6 @@ class TestRetryBackoffProperties:
             path, msg = entry
             assert "retry" in msg.lower()
 
-    # ── Errors list for non-retryable statuses ────────────────────────
-
     @given(
         max_retries=st.integers(min_value=0, max_value=5),
         non_retryable=non_retryable_status,
@@ -340,8 +307,6 @@ class TestRetryBackoffProperties:
 
         assert len(scanner.errors) == 0
 
-    # ── Success on first try ─────────────────────────────────────────
-
     @given(max_retries=st.integers(min_value=0, max_value=5))
     @settings(max_examples=20)
     def test_success_first_try(self, max_retries):
@@ -359,8 +324,6 @@ class TestRetryBackoffProperties:
         assert mock_opener.open.call_count == 1
         assert result is not None
         assert result.status_code == 200
-
-    # ── show_status determines return value on exhaustion ────────────
 
     @given(max_retries=st.integers(min_value=0, max_value=5))
     @settings(max_examples=20)
@@ -404,8 +367,6 @@ class TestRetryBackoffProperties:
             assert result is not None
             assert result.status_code == 429
 
-    # ── follow_redirects=True path ────────────────────────────────────
-
     @given(
         max_retries=st.integers(min_value=2, max_value=4),
         retryable=retryable_status,
@@ -428,8 +389,6 @@ class TestRetryBackoffProperties:
         assert result.status_code == 200
         assert scanner.retries == 2
         assert mock_urlopen.call_count == 3
-
-    # ── Exhaustion with non-retryable status at the end ───────────────
 
     @given(max_retries=st.integers(min_value=2, max_value=4))
     @settings(max_examples=20)
